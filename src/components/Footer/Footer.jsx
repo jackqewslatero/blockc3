@@ -4,37 +4,12 @@ import Link from 'next/link';
 import Logo from '@/icons/logo.svg';
 import Notification from '@/components/Notification';
 import { useState } from 'react';
-import subscribeTo from '@/helpers/subscribeTo';
+import NewsLetterTextContent from '../NewsLetterTextContent';
+import useSubscription from '@/hooks/useSubscription';
 
 function Footer() {
   const [email, setEmail] = useState('');
-  const [message, setMessage] = useState('');
-  const [status, setStatus] = useState('success');
-  const [sending, setSending] = useState(false);
-  const [showNotification, setShowNotification] = useState(false);
-
-  const resetNotification = () => {
-    setShowNotification(false);
-    setMessage('');
-    setStatus('');
-  };
-
-  const sendSubscription = () => {
-    setSending(true);
-    subscribeTo({ email: email })
-      .then((data) => data.json())
-      .then((data) => {
-        const { message, status: subStatus } = data;
-        setMessage(message);
-        setStatus(subStatus === 200 ? 'success' : 'fail');
-        setShowNotification(true);
-        setSending(false);
-        if (subStatus === 200) {
-          setEmail('');
-        }
-      });
-    setTimeout(() => resetNotification(), 3000);
-  };
+  const [sendSubscription, sending, message, status, showNotification] = useSubscription({ email, setEmail });
 
   const handleInput = (e) => setEmail(e.target.value);
 
@@ -49,12 +24,7 @@ function Footer() {
               <Logo />
             </a>
           </Link>
-          <div>
-            <h5 className={clsx('body-short-03', styles.footer_heading)}>Get our newsletter</h5>
-            <div className={clsx('text-md--short', styles.footer_description)}>
-              The latest content in the world of smart contract development – delivered straight to your inbox!
-            </div>
-          </div>
+          <NewsLetterTextContent isHomePage={false} />
         </div>
         <div className={styles.footer_bottom}>
           <p className={clsx('text-md--short', styles.copyright)}>{new Date().getFullYear()} @Blockchain Education</p>
